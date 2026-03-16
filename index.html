@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nada Reda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #2d5a27; --accent-color: #d4af37; --bg-color: #f4f7f4; --card-bg: #ffffff; --text-color: #333; }
+        .dark-mode { --bg-color: #1a2e1a; --card-bg: #263d26; --text-color: #e0e0e0; --primary-color: #4a8c43; }
+        body { font-family: 'Amiri', serif; background-color: var(--bg-color); margin: 0; color: var(--text-color); transition: 0.3s; overflow-x: hidden; }
+        .flower { position: fixed; top: -10%; z-index: 9999; animation: fall linear forwards; pointer-events: none; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        header { background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1350&q=80'); background-size: cover; background-position: center; padding: 40px 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; border-bottom: 5px solid var(--accent-color); }
+        .info-bar { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-top: 15px; font-size: 0.9rem; }
+        .info-item { background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--accent-color); }
+        .timer-num { display: block; font-weight: bold; font-size: 2rem; color: var(--accent-color); }
+        .container { max-width: 900px; margin: -30px auto 50px; padding: 20px; position: relative; z-index: 10; }
+        .card { background: var(--card-bg); border-radius: 20px; padding: 25px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 5px solid var(--primary-color); text-align: center; }
+        .btn-action { background: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-family: 'Amiri'; margin: 5px; transition: 0.3s; }
+        #quran-reader { background: rgba(0,0,0,0.03); padding: 20px; border-radius: 15px; max-height: 500px; overflow-y: auto; line-height: 2.5; text-align: justify; }
+        .download-status { font-size: 0.8rem; color: var(--primary-color); margin-bottom: 10px; padding: 8px; border-radius: 10px; background: #e8f5e9; display: none; }
+        .prayer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 15px; }
+        .prayer-box { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 10px; border: 1px solid #ddd; }
+        .prayer-box b { color: var(--primary-color); display: block; }
+        .ayah-num { color: var(--accent-color); font-weight: bold; margin: 0 4px; font-size: 0.9rem; }
+        #surprise-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 20000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+        .surprise-card { background: white; padding: 40px; border-radius: 30px; text-align: center; max-width: 85%; border: 8px double var(--accent-color); color: #333; }
+        .khatma-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+        .surah-box { font-size: 0.8rem; padding: 8px; border: 1px solid var(--accent-color); cursor: pointer; border-radius: 8px; }
+        .surah-box.read { background: var(--primary-color) !important; color: white !important; }
+        .controls { position: fixed; bottom: 20px; left: 20px; z-index: 1000; }
+        
+        footer { 
+            text-align: center; 
+            padding: 40px 20px; 
+            margin-top: 20px; 
+            border-top: 1px solid rgba(0,0,0,0.1); 
+        }
+        .footer-text { font-family: 'Amiri', serif; font-size: 1.1rem; color: var(--text-color); opacity: 0.9; }
+        .footer-name { font-family: 'Aref Ruqaa', serif; font-size: 1.5rem; color: var(--primary-color); font-weight: bold; display: block; margin-top: 5px; letter-spacing: 1px; }
+
+        /* ستايل مخصص للذكر ليظهر بوضوح */
+        #dhikr-text { 
+            font-size: 1.4rem; 
+            min-height: 80px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 15px;
+            line-height: 1.6;
+            color: var(--text-color);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div id="surprise-modal">
+    <div class="surprise-card">
+        <h1 style="font-family:'Aref Ruqaa'; color: var(--primary-color);">✨ كل عام وأنتِ بخير يا Nada ✨</h1>
+        <p style="font-size: 1.2rem;">كل سنة وأنتِ طيبة وبخير وصحة وسعادة، وجعل الله عامكِ الجديد بداية لكل خير، وزادكِ فيه رفعةً ونوراً وقرباً منه، وكتب لكِ التوفيق والقبول في كل خطوة</p>
+        <button class="btn-action" onclick="closeSurprise()">الدخول للموقع</button>
+    </div>
+</div>
+
+<div class="controls"><button class="btn-action" onclick="toggleDarkMode()">🌙 المظهر</button></div>
+
+<header>
+    <h1 style="font-family:'Aref Ruqaa'; font-size: 2.5rem; margin: 0;">Nada Reda</h1>
+    <div class="info-bar">
+        <div class="info-item" id="weather-info">جاري تحميل الطقس...</div>
+        <div class="info-item" id="date-info"></div>
+    </div>
+    <div id="countdown-container" style="margin-top:20px; background:rgba(0,0,0,0.5); padding: 15px 25px; border-radius: 50px;">
+        <div style="display:flex; gap:15px;">
+            <div><span class="timer-num" id="days">00</span>يوم</div>
+            <div><span class="timer-num" id="hours">00</span>ساعة</div>
+            <div><span class="timer-num" id="minutes">00</span>دقيقة</div>
+            <div><span class="timer-num" id="seconds">00</span>ثانية</div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <section class="card">
+        <h2 style="font-family:'Aref Ruqaa'; color:var(--primary-color);">🕌 مواقيت الصلاة (الجيزة)</h2>
+        <div class="prayer-grid" id="prayer-times">جاري التحميل...</div>
+    </section>
+
+    <section class="card">
+        <h2 style="font-family:'Aref Ruqaa'; color:var(--primary-color);">📖 المصحف الكريم</h2>
+        <div id="sync-status" class="download-status"></div>
+        <div style="margin-bottom: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+            <select id="surahSelector" onchange="displaySurah()" style="padding:10px; border-radius:10px; width: 200px; font-family:'Amiri';"></select>
+            <input type="number" id="fontSize" value="24" min="18" max="45" onchange="adjustFont()" style="width:60px; padding:5px; border-radius:8px;">
+        </div>
+        <div id="quran-reader">
+            <h3 id="surah-title" style="color:var(--accent-color); font-family: 'Aref Ruqaa'; font-size: 1.8rem; margin-bottom: 10px;"></h3>
+            <div id="quran-display" style="font-size: 24px;">يرجى اختيار سورة...</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 style="font-family:'Aref Ruqaa';">🏆 سجل ختمتكِ</h2>
+        <div class="khatma-grid" id="khatmaGrid"></div>
+    </section>
+
+    <section class="card">
+        <h2 style="font-family:'Aref Ruqaa'; color:var(--primary-color);">📜 ادعيه</h2>
+        <div id="dhikr-text">"جاري تحميل النفحات الإيمانية..."</div>
+        <button class="btn-action" onclick="nextDhikr()">دعاء آخر</button>
+    </section>
+
+    <footer>
+        <div class="footer-text">
+            صُنع بواسطة
+            <span class="footer-name">HUSSAM AYOUB</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // قائمة الأحاديث والأدعية (100 نص متنوع)
+    const holyTexts = [
+        "قال ﷺ: (أحبُّ الكلامِ إلى اللهِ أربعٌ: سبحانَ اللهِ، والحمدُ للهِ، ولا إلهَ إلا اللهُ، واللهُ أكبرُ)",
+        "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+        "قال ﷺ: (كلمتانِ خفيفتانِ على اللسانِ، ثقيلتانِ في الميزانِ، حبيبتانِ إلى الرحمنِ: سبحانَ اللهِ وبحمدِه، سبحانَ اللهِ العظيمِ)",
+        "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
+        "قال ﷺ: (من صلَّى عليَّ صلاةً واحدةً صلَّى الله عليه بها عشرًا)",
+        "اللهم يا مقلب القلوب ثبت قلبي على دينك",
+        "قال ﷺ: (لا يَزالُ لِسانُكَ رَطْبًا من ذِكْرِ اللهِ)",
+        "اللهم إنك عفو كريم تحب العفو فاعفُ عني",
+        "قال ﷺ: (من سلك طريقًا يلتمس فيه علمًا سهل الله له به طريقًا إلى الجنة)",
+        "اللهم اغفر لي ولوالدي وللمؤمنين والمؤمنات",
+        "لا إله إلا أنت سبحانك إني كنت من الظالمين",
+        "قال ﷺ: (الدالُّ على الخيرِ كفاعلهِ)",
+        "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل",
+        "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم",
+        "قال ﷺ: (اتقِ الله حيثما كنت، وأتبع السيئة الحسنة تمحُها)",
+        "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله",
+        "اللهم إني أسألك علماً نافعاً ورزقاً طيباً وعملاً متقبلاً",
+        "رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً ورسولاً",
+        "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور",
+        "سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته",
+        "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك",
+        "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين",
+        "اللهم عالم الغيب والشهادة، فاطر السموات والأرض، رب كل شيء ومليكه",
+        "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+        "اللهم إني أسألك العافية في الدنيا والآخرة",
+        "اللهم استر عوراتي وآمن روعاتي واحفظني من بين يدي ومن خلفي",
+        "أعوذ بكلمات الله التامات من شر ما خلق",
+        "اللهم صل وسلم وبارك على نبينا محمد",
+        "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه",
+        "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+        "سبحان الله والحمد لله ولا إله إلا الله والله أكبر ولا حول ولا قوة إلا بالله",
+        "اللهم إني أسألك الجنة وأعوذ بك من النار",
+        "رب اغفر لي وتب علي إنك أنت التواب الرحيم",
+        "اللهم ارزقني حبك وحب من يحبك وحب عمل يقربني إلى حبك",
+        "اللهم اجعل في قلبي نوراً وفي بصري نوراً وفي سمعي نوراً",
+        "اللهم إني أعوذ بك من زوال نعمتك وتحول عافيتك وفجاءة نقمتك",
+        "اللهم أعني على ذكرك وشكرك وحسن عبادتك",
+        "ربنا تقبل منا إنك أنت السميع العليم",
+        "اللهم لك الحمد كما ينبغي لجلال وجهك ولعظيم سلطانك",
+        "اللهم اكفني بحلالك عن حرامك وأغنني بفضلك عمن سواك",
+        "اللهم إني أسألك من الخير كله عاجله وآجله",
+        "اللهم إني أعوذ بك من شر ما عملت ومن شر ما لم أعمل",
+        "اللهم مصرف القلوب صرف قلوبنا على طاعتك",
+        "اللهم إني أعوذ بك من جهد البلاء ودرك الشقاء وسوء القضاء",
+        "اللهم أصلح لي ديني الذي هو عصمة أمري وأصلح لي دنياي",
+        "اللهم اجعل الحياة زيادة لي في كل خير والموت راحة لي من كل شر",
+        "اللهم إني أسألك فواتح الخير وخواتمه وجوامعه",
+        "اللهم ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+        "اللهم إني أعوذ بك من قلب لا يخشع ومن دعاء لا يُسمع",
+        "اللهم اهدني وسددني، اللهم إني أسألك الهدى والسداد",
+        "اللهم إني أعوذ بك من فتنة النار وعذاب النار",
+        "اللهم اغسل خطاياي بماء الثلج والبرد ونق قلبي من الخطايا",
+        "اللهم إني أعوذ بك من الكسل والهرم والمأثم والمغرم",
+        "اللهم إني أسألك نفساً بك مطمئنة تؤمن بلقائك وترضى بقضائك",
+        "اللهم إني أعوذ بك من شر سمعي ومن شر بصري ومن شر لساني",
+        "اللهم إني أعوذ بك من البرص والجنون والجذام ومن سيئ الأسقام",
+        "اللهم إني أسألك من فضلك ورحمتك فإنه لا يملكها إلا أنت",
+        "اللهم اغفر لي خطيئتي وجهلي وإسرافي في أمري",
+        "اللهم إني أعوذ بك من الفقر والقلة والذلة",
+        "اللهم إني أعوذ بك من أن أظلم أو أُظلم",
+        "يا ولي الإسلام وأهله ثبتني به حتى ألقاك",
+        "اللهم ارزقني رزقاً واسعاً حلالاً طيباً من غير كد",
+        "اللهم لا مانع لما أعطيت ولا معطي لما منعت ولا ينفع ذا الجد منك الجد",
+        "اللهم اجعلني شكوراً واجعلني صبوراً واجعلني في عيني صغيراً وفي أعين الناس كبيراً",
+        "اللهم إني أسألك عيشة هنية وميتة سوية ومرداً غير مخزٍ ولا فاضح",
+        "اللهم إني أسألك برد العيش بعد الموت ولذة النظر إلى وجهك الكريم",
+        "اللهم توفنا مسلمين وألحقنا بالصالحين غير خزايا ولا مفتونين",
+        "اللهم حبب إلينا الإيمان وزينه في قلوبنا وكره إلينا الكفر والفسوق والعصيان",
+        "اللهم زدنا ولا تنقصنا وأكرمنا ولا تهنا وأعطنا ولا تحرمنا",
+        "اللهم رحمتك أرجو فلا تكلني إلى نفسي طرفة عين",
+        "اللهم إني أسألك الثبات في الأمر والعزيمة على الرشد",
+        "اللهم ألف بين قلوبنا وأصلح ذات بيننا واهدنا سبل السلام",
+        "اللهم إني أسألك إيماناً لا يرتد ونعيماً لا ينفد ومرافقة النبي محمد ﷺ",
+        "اللهم قني شر نفسي واعزم لي على أرشد أمري",
+        "اللهم آتِ نفسي تقواها وزكها أنت خير من زكاها أنت وليها ومولاها",
+        "اللهم إني أسألك المعافاة في الدنيا والآخرة",
+        "اللهم إني أعوذ بك من علم لا ينفع وعمل لا يرفع",
+        "اللهم رب جبرائيل وميكائيل وإسرافيل فاطر السموات والأرض",
+        "اللهم أنت تحكم بين عبادك فيما كانوا فيه يختلفون اهدني لما اختلف فيه",
+        "اللهم إني أعوذ بك من العجز والكسل والجبن والبخل",
+        "اللهم بارك لي فيما أعطيت وقني شر ما قضيت",
+        "اللهم إني أسألك الصبر عند القضاء وفوز السعداء وعيش الشهداء",
+        "اللهم إني أنزل بك حاجتي وإن ضعف رأيي وقصر عملي",
+        "اللهم يا ذا الحبل الشديد والأمر الرشيد أسألك الأمن يوم الوعيد",
+        "اللهم اجعلنا هادين مهتدين غير ضالين ولا مضلين",
+        "اللهم هذا الدعاء ومنك الإجابة وهذا الجهد وعليك التكلان",
+        "اللهم إني أسألك خير المسألة وخير الدعاء وخير النجاح",
+        "اللهم ثبتني وثقل موازيني وحقق إيماني وارفع درجاتي",
+        "اللهم إني أسألك الدرجات العلى من الجنة",
+        "اللهم نجني من الغم وبارك لي في عمرك",
+        "اللهم إني أعوذ بك من أن أشرك بك شيئاً أعلمه وأستغفرك لما لا أعلمه",
+        "اللهم انفعني بما علمتني وعلمني ما ينفعني وزدني علماً",
+        "اللهم افتح لي أبواب رحمتك وارزقني من حيث لا أحتسب",
+        "اللهم كما حسنت خلقي فحسن خلقي",
+        "اللهم إني أعوذ بك من منكرات الأخلاق والأعمال والأهواء",
+        "اللهم إني أسألك فعل الخيرات وترك المنكرات وحب المساكين",
+        "اللهم إذا أردت بعبادك فتنة فاقبضني إليك غير مفتون",
+        "اللهم إني أسألك صلاة الفجر في وقتها وقيام الليل بإخلاص",
+        "اللهم اجعل القرآن ربيع قلبي ونور صدري وجلاء حزني",
+        "اللهم اختم بالصالحات أعمالنا وبالسعادة آجالنا"
+    ];
+
+
+    const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+
+    async function fetchSurah(id) {
+        try {
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const json = await res.json();
+            const data = json.data;
+            let html = "";
+            if(id != 1 && id != 9) { html += "<div style='color:var(--accent-color); text-align:center; margin-bottom:15px; font-size:1.2em;'>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>"; }
+            data.ayahs.forEach((ayah) => {
+                let text = ayah.text;
+                if(id != 1 && ayah.numberInSurah === 1) { text = text.replace("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", "").trim(); }
+                html += text + ` <span class="ayah-num">(${ayah.numberInSurah})</span> `;
+            });
+            try { localStorage.setItem('surah_cache_' + id, html); } catch(e) {}
+            return html;
+        } catch (e) { return null; }
+    }
+
+    async function displaySurah() {
+        const id = document.getElementById('surahSelector').value;
+        if (!id) return;
+        const display = document.getElementById('quran-display');
+        const title = document.getElementById('surah-title');
+        title.innerText = "﴿ " + surahNames[id-1] + " ﴾";
+        const cached = localStorage.getItem('surah_cache_' + id);
+        if (cached) { display.innerHTML = cached; display.scrollTop = 0; } 
+        else {
+            display.innerHTML = "<div style='color:var(--primary-color)'>جاري التحميل...</div>";
+            const content = await fetchSurah(id);
+            if (content) { display.innerHTML = content; display.scrollTop = 0; }
+        }
+    }
+
+    async function getGizaData() {
+        try {
+            const pRes = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Giza&country=Egypt&method=8');
+            const pData = await pRes.json();
+            const t = pData.data.timings;
+            document.getElementById('prayer-times').innerHTML = `
+                <div class="prayer-box"><b>الفجر</b>${t.Fajr}</div>
+                <div class="prayer-box"><b>الظهر</b>${t.Dhuhr}</div>
+                <div class="prayer-box"><b>العصر</b>${t.Asr}</div>
+                <div class="prayer-box"><b>المغرب</b>${t.Maghrib}</div>
+                <div class="prayer-box"><b>العشاء</b>${t.Isha}</div>
+            `;
+            document.getElementById('date-info').innerText = pData.data.date.hijri.day + " " + pData.data.date.hijri.month.ar;
+            const wRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.01&longitude=31.21&current_weather=true');
+            const wData = await wRes.json();
+            document.getElementById('weather-info').innerText = `🌡️ الجيزة الآن: ${Math.round(wData.current_weather.temperature)}°C`;
+        } catch(e) { document.getElementById('weather-info').innerText = "الجيزة: 24°C"; }
+    }
+
+    // العداد التنازلي
+    const targetDate = new Date("March 21, 2026 00:00:00").getTime();
+    let surpriseDone = false;
+    setInterval(() => {
+        const diff = targetDate - new Date().getTime();
+        if (diff <= 0) {
+            document.getElementById("countdown-container").innerHTML = "<h3>🎉 كل عام وأنتِ بخير! 🎉</h3>";
+            if(!surpriseDone) { document.getElementById("surprise-modal").style.display = "flex"; surpriseDone = true; }
+        } else {
+            document.getElementById("days").innerText = Math.floor(diff / 86400000);
+            document.getElementById("hours").innerText = Math.floor((diff % 86400000) / 3600000);
+            document.getElementById("minutes").innerText = Math.floor((diff % 3600000) / 60000);
+            document.getElementById("seconds").innerText = Math.floor((diff % 60000) / 1000);
+        }
+    }, 1000);
+
+    // دالة تغيير الذكر/الحديث
+    function nextDhikr() {
+        const textElement = document.getElementById('dhikr-text');
+        const randomIndex = Math.floor(Math.random() * holyTexts.length);
+        
+        // تأثير انتقال بسيط
+        textElement.style.opacity = 0;
+        setTimeout(() => {
+            textElement.innerText = holyTexts[randomIndex];
+            textElement.style.opacity = 1;
+        }, 300);
+    }
+
+    function createBalloon() {
+        const b = document.createElement('div');
+        b.className = 'flower';
+        b.innerText = ['🎈','🎉','✨','❤️'][Math.floor(Math.random()*4)];
+        b.style.left = Math.random()*100+"vw";
+        b.style.fontSize = "1.5rem";
+        b.style.animationDuration = (Math.random()*3+3)+"s";
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 6000);
+    }
+
+    window.onload = () => {
+        getGizaData();
+        nextDhikr(); // تحميل أول ذكر عند الفتح
+        
+        // تغيير الذكر تلقائياً كل 30 ثانية
+        setInterval(nextDhikr, 30000);
+
+        const sel = document.getElementById('surahSelector');
+        const grid = document.getElementById('khatmaGrid');
+        let saved = JSON.parse(localStorage.getItem('myKhatma')) || [];
+        sel.add(new Option("-- اختاري سورة --", ""));
+        surahNames.forEach((name, i) => {
+            sel.add(new Option(`${i+1}. ${name}`, i+1));
+            let box = document.createElement('div');
+            box.className = 'surah-box ' + (saved.includes(name) ? 'read' : '');
+            box.innerText = name;
+            box.onclick = () => {
+                box.classList.toggle('read');
+                if(box.classList.contains('read')) { if(!saved.includes(name)) saved.push(name); }
+                else { saved = saved.filter(s => s !== name); }
+                localStorage.setItem('myKhatma', JSON.stringify(saved));
+            };
+            grid.appendChild(box);
+        });
+        setInterval(createBalloon, 4000);
+    };
+
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    function adjustFont() { document.getElementById('quran-display').style.fontSize = document.getElementById('fontSize').value + "px"; }
+    function closeSurprise() { document.getElementById('surprise-modal').style.display = 'none'; }
+</script>
+</body>
+</html>
